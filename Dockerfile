@@ -7,7 +7,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn --batch-mode dependency:go-offline
 COPY src src
 RUN --mount=type=cache,target=/root/.m2 mvn --batch-mode --update-snapshots verify
 
-FROM jetty:12.1-jdk25
+FROM jetty:12.1.16-jdk25
 
 RUN java -jar "$JETTY_HOME/start.jar" --add-modules=ee11-deploy
 
