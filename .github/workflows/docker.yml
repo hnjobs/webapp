@@ -24,6 +24,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build for the test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: webapp:test
+      - name: Test
+        run: ./test.sh webapp:test
       - name: Build and push
         id: docker_build
         uses: docker/build-push-action@v7

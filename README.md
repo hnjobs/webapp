@@ -6,4 +6,10 @@ Results are only from the current thread (month).
 
 https://hnjobs.emilburzo.com/
 
+## Testing
 
+Needs Docker, Node and Chrome:
+
+```bash
+docker build -t webapp . && ./test.sh webapp
+```

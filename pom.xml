@@ -11,43 +11,35 @@
     <name>com.emilburzo.hnjobs.HnJobs</name>
 
     <properties>
-        <!-- Convenience property to set the GWT version -->
-        <gwtVersion>2.10.0</gwtVersion>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <gwtVersion>2.13.1</gwtVersion>
+        <guiceVersion>7.0.0</guiceVersion>
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>com.google.gwt</groupId>
-            <artifactId>gwt-servlet</artifactId>
+            <groupId>org.gwtproject</groupId>
+            <artifactId>gwt-servlet-jakarta</artifactId>
             <version>${gwtVersion}</version>
-            <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>com.google.gwt</groupId>
+            <groupId>org.gwtproject</groupId>
             <artifactId>gwt-user</artifactId>
             <version>${gwtVersion}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.google.gwt</groupId>
+            <groupId>org.gwtproject</groupId>
             <artifactId>gwt-dev</artifactId>
             <version>${gwtVersion}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.google.gwt</groupId>
-            <artifactId>gwt-codeserver</artifactId>
-            <version>${gwtVersion}</version>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.1.0</version>
             <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.13.2</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.elasticsearch.client</groupId>
@@ -62,139 +54,49 @@
         <dependency>
             <groupId>org.gwtbootstrap3</groupId>
             <artifactId>gwtbootstrap3</artifactId>
-            <version>0.9.3</version>
+            <version>1.0.1</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.gwtbootstrap3</groupId>
             <artifactId>gwtbootstrap3-extras</artifactId>
-            <version>0.9.3</version>
+            <version>1.0.2</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.google.inject</groupId>
             <artifactId>guice</artifactId>
-            <version>5.1.0</version>
+            <version>${guiceVersion}</version>
         </dependency>
         <dependency>
             <groupId>com.google.inject.extensions</groupId>
             <artifactId>guice-servlet</artifactId>
-            <version>5.1.0</version>
+            <version>${guiceVersion}</version>
         </dependency>
     </dependencies>
 
     <build>
-        <!-- Generate compiled stuff in the folder used for developing mode -->
-        <outputDirectory>target/www/WEB-INF/classes</outputDirectory>
-
         <plugins>
-
-            <!-- GWT Maven Plugin-->
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
+                <groupId>net.ltgt.gwt.maven</groupId>
                 <artifactId>gwt-maven-plugin</artifactId>
-                <version>${gwtVersion}</version>
+                <version>1.3.0</version>
                 <executions>
                     <execution>
                         <goals>
                             <goal>compile</goal>
                         </goals>
                     </execution>
-                    <execution>
-                        <!-- Run tests through gwt:test, this allows reusing the plugin configuration for GWTTestCases -->
-                        <id>gwt-tests</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>test</goal>
-                        </goals>
-                    </execution>
                 </executions>
-                <!-- Plugin configuration. There are many available options,
-                     see gwt-maven-plugin documentation at codehaus.org -->
                 <configuration>
-                    <modules>
-                        <module>com.emilburzo.hnjobs.HnJobs</module>
-                    </modules>
-                    <!-- URL that should be opened by DevMode (gwt:run). -->
-                    <runTarget>HnJobs.html</runTarget>
-                    <!-- Location of the develop-mode web application structure (gwt:run). -->
-                    <hostedWebapp>target/www</hostedWebapp>
-                    <!-- Ask GWT to create the Story of Your Compile (SOYC) (gwt:compile) -->
-                    <compileReport>true</compileReport>
-                    <!-- Run tests using HtmlUnit -->
-                    <mode>htmlunit</mode>
-                    <!-- Tests patterns -->
-                    <includes>**/Test*.java,**/*Test.java,**/*TestCase.java</includes>
+                    <moduleName>com.emilburzo.hnjobs.HnJobs</moduleName>
+                    <moduleShortName>hnjobs</moduleShortName>
+                    <failOnError>true</failOnError>
                 </configuration>
             </plugin>
-
-            <!-- Skip normal test execution, we use gwt:test instead -->
             <plugin>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.7.0</version>
-                <configuration>
-                    <additionalClasspathElements>
-                        <additionalClasspathElement>${project.build.sourceDirectory}</additionalClasspathElement>
-                        <additionalClasspathElement>${project.build.testSourceDirectory}</additionalClasspathElement>
-                    </additionalClasspathElements>
-                    <useManifestOnlyJar>false</useManifestOnlyJar>
-                    <forkMode>always</forkMode>
-
-                    <!-- Folder for generated testing stuff -->
-                    <systemProperties>
-                        <property>
-                            <name>gwt.args</name>
-                            <value>-war target/www</value>
-                        </property>
-                    </systemProperties>
-                </configuration>
-            </plugin>
-
-            <!-- Copy static web files before executing gwt:run -->
-            <plugin>
-                <artifactId>maven-resources-plugin</artifactId>
-                <version>3.5.0</version>
-                <executions>
-                    <execution>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>target/www</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>src/main/webapp</directory>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- Delete gwt generated stuff -->
-            <plugin>
-                <artifactId>maven-clean-plugin</artifactId>
-                <version>3.5.0</version>
-                <configuration>
-                    <filesets>
-                        <fileset>
-                            <directory>src/main/webapp/graticule</directory>
-                        </fileset>
-                        <fileset>
-                            <directory>src/main/webapp/WEB-INF/classes</directory>
-                        </fileset>
-                        <fileset>
-                            <directory>tomcat</directory>
-                        </fileset>
-                        <fileset>
-                            <directory>www-test</directory>
-                        </fileset>
-                        <fileset>
-                            <directory>.gwt-tmp</directory>
-                        </fileset>
-                    </filesets>
-                </configuration>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.5.1</version>
             </plugin>
         </plugins>
     </build>
